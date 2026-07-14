@@ -1,15 +1,15 @@
 % ai, llama-cpp
 
-# Start llama-cpp server.
+# Start llama-cpp server for coding.
 ; Tuned for MoE models on a 48GB Apple Silicon Mac.
 ; Ornith-1.0-35B: qwen35moe arch, also 3B active/token.
-;   Q6_K (~29 GB) is the sweet spot on 48GB: ~Q8 quality with room to spare; runs ctx_size=65536.
-;   Q8_0 (~37 GB) is tight (~11 GB for KV); Q5_K_M/Q4_K_M are smaller still. All ornith use 64K ctx.
+;   Q6_K (~29 GB) is the sweet spot on 48GB: ~Q8 quality with room to spare; runs ctx_size=131072.
+;   Q8_0 (~37 GB) is tight (~11 GB for KV); Q5_K_M/Q4_K_M are smaller still. All ornith use 128K ctx.
 ;
 ; -m <model>                  model GGUF file to load
 ; --port 11435                HTTP port for the OpenAI-compatible server
 ; -ngl 99                     offload all layers to the GPU (Metal); model has 40, 99 = "all"
-; -c 65536                    context size
+; -c 131072                   context size
 ; -np 1                       single server slot; one shared KV cache, no memory split across requests
 ; --jinja                     use the model's Jinja chat template (required for Qwen3 tool/think tags)
 ; --cache-type-k q8_0         quantize K cache to 8-bit: ~halves KV memory (20GB f16 -> ~11GB) at 256K
@@ -47,7 +47,7 @@ llama-server -m <model> \
   --port 11435 \
   -a <model_name> \
   -ngl 99 \
-  -c 65536 \
+  -c <context_size> \
   -np 1 \
   --mlock \
   --cache-reuse 256 \
@@ -58,7 +58,7 @@ llama-server -m <model> \
   -b 4096 \
   -ub 2048 \
   --reasoning-budget 2048 \
-  --temperature 0.6 \
+  --temperature <temperature> \
   --top-p 0.95 \
   --top-k 20 \
   --min-p 0.0 \
@@ -67,5 +67,7 @@ llama-server -m <model> \
   --chat-template-kwargs '{"preserve_thinking": true}' \
   --reasoning-budget-message "reasoning budget consumed, time to answer now"
 
+$ context_size: echo -e '131072'
+$ temperature: echo -e 'type, value\ncoding, 0.6\ngeneral_purpose, 1' | column -s',' -t --- --headers 1 --column 2 --delimiter '\s+'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
 $ model_name: echo "<model>" | sed 's|.*/||; s|\.gguf$||' | awk '{if ($0 ~ /^[Qq]wen/) print "qwen3.6"; else if ($0 ~ /^[Oo]rnith/) print "ornith1.0"; else print $0}'
