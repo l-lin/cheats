@@ -1,12 +1,14 @@
 % ai, llama-cpp
 
-# Start llama-cpp server for coding.
+# Start llama-cpp server on specific model.
 ; Tuned for MoE models on a 48GB Apple Silicon Mac.
 ; Ornith-1.0-35B: qwen35moe arch, also 3B active/token.
 ;   Q6_K (~29 GB) is the sweet spot on 48GB: ~Q8 quality with room to spare; runs ctx_size=131072.
 ;   Q8_0 (~37 GB) is tight (~11 GB for KV); Q5_K_M/Q4_K_M are smaller still. All ornith use 128K ctx.
 ;
 ; -m <model>                  model GGUF file to load
+; --models-dir                discover local GGUF files
+; --no-models-autoload        keeps loading explicit through `/llama`
 ; --port 11435                HTTP port for the OpenAI-compatible server
 ; -ngl 99                     offload all layers to the GPU (Metal); model has 40, 99 = "all"
 ; -c 131072                   context size
@@ -46,6 +48,32 @@
 llama-server -m <model> \
   --port 11435 \
   -a <model_name> \
+  -ngl 99 \
+  -c <context_size> \
+  -np 1 \
+  --mlock \
+  --cache-reuse 256 \
+  --jinja \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --flash-attn on \
+  -b 4096 \
+  -ub 2048 \
+  --reasoning-budget 2048 \
+  --temperature <temperature> \
+  --top-p 0.95 \
+  --top-k 20 \
+  --min-p 0.0 \
+  --presence-penalty 0.0 \
+  --reasoning on \
+  --chat-template-kwargs '{"preserve_thinking": true}' \
+  --reasoning-budget-message "reasoning budget consumed, time to answer now"
+
+# Start llama-cpp server.
+llama-server \
+  --models-dir $HOME/.config/ai/models \
+  --no-models-autoload \
+  --port 11435 \
   -ngl 99 \
   -c <context_size> \
   -np 1 \
