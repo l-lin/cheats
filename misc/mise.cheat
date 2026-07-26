@@ -1,0 +1,4 @@
+% mise
+
+# Update mise tools without minimum release age.
+MISE_MINIMUM_RELEASE_AGE=0 mise up
