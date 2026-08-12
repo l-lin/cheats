@@ -3,6 +3,14 @@
 # Open NeoVim in bare mode
 nvim -u NONE -i NONE
 
+# Read website in nvim.
+filename="$(echo $RANDOM | md5sum | head -c 10).md" && \
+  npx defuddle parse '<website>' --markdown >! $filename && \
+  nvim $filename && \
+  rm $filename
+
+$ website: echo -e "$(${PASTE_FROM_CLIPBOARD})\n"
+
 % nvim, cmd
 
 # Display NVIM base directory documentation.
