@@ -96,6 +96,6 @@ llama-server \
   --reasoning-budget-message "reasoning budget consumed, time to answer now"
 
 $ context_size: echo -e '131072'
-$ temperature: echo -e 'type, value\ncoding, 0.6\ngeneral_purpose, 1' | column -s',' -t --- --headers 1 --column 2 --delimiter '\s+'
+$ temperature: echo -e 'type, value\ngeneral_purpose, 1\ncoding, 0.6' | column -s',' -t --- --headers 1 --column 2 --delimiter '\s+'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
 $ model_name: echo "<model>" | sed 's|.*/||; s|\.gguf$||' | awk '{if ($0 ~ /^[Qq]wen3.6/) print "qwen3.6"; else if ($0 ~ /^[Qq]wen3.8/) print "qwen3.8"; else print $0}'
