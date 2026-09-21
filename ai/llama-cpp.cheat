@@ -51,7 +51,7 @@ llama-server -m <model> \
   -ngl 99 \
   -c <context_size> \
   -np 1 \
-  --mlock \
+  --load-mode mlock \
   --cache-reuse 256 \
   --jinja \
   --cache-type-k q8_0 \
