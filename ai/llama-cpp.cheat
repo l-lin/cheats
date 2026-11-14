@@ -95,7 +95,34 @@ llama-server \
   --chat-template-kwargs '{"preserve_thinking": true}' \
   --reasoning-budget-message "reasoning budget consumed, time to answer now"
 
+# Start llama-cpp server classifier decision server.
+; Use POST http://127.0.0.1:11436/v1/systemone with state and questions.
+; Kev returns decision probabilities, not chat text.
+; Sampling and reasoning flags do not apply. The GGUF stores decision temperatures.
+; --port 11436                keep the decision server separate from the chat server on 11435
+; -ngl all                    load all model layers on the Metal GPU
+; -t 8                       use the Mac's eight performance cores for CPU work
+; -c 8192                    limit each request to 8192 tokens, including state and questions
+; -np 1                      use one request slot to limit memory use
+; --flash-attn on            reduce attention memory use
+; --cache-type-k/v f16       keep full KV precision; this small model fits in available RAM
+; -b 2048 -ub 512            process prompts in batches without large temporary buffers
+; Reference: https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp
+llama-server -m <classifier_model> \
+  --host 127.0.0.1 \
+  --port 11436 \
+  -ngl all \
+  -t 8 \
+  -c 8192 \
+  -np 1 \
+  --flash-attn on \
+  --cache-type-k f16 \
+  --cache-type-v f16 \
+  -b 2048 \
+  -ub 512
+
 $ context_size: echo -e '131072'
 $ temperature: echo -e 'type, value\ngeneral_purpose, 1\ncoding, 0.6' | column -s',' -t --- --headers 1 --column 2 --delimiter '\s+'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
+$ classifier_model: ls $HOME/.config/ai/models/classifiers/*.gguf | sed "s|$HOME|~|g"
 $ model_name: echo "<model>" | sed 's|.*/||; s|\.gguf$||' | awk '{if ($0 ~ /^[Qq]wen3.6/) print "qwen3.6"; else if ($0 ~ /^[Qq]wen3.8/) print "qwen3.8"; else print $0}'
