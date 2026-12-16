@@ -9,6 +9,9 @@ State it more simply and concisely, like one human talking to another. Don't use
 # $visual-cues
 Use visual cues like ASCII diagrams.
 
+# $mermaid-in-confluence
+Use visual cues with Mermaid diagrams. Put the Mermaid code in `expand` components. I'll generate the images myself.
+
 # $commit
 Use conventional commit for each task/fix implemented.
 
