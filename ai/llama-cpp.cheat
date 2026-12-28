@@ -122,7 +122,7 @@ llama-server -m <classifier_model> \
   -ub 512
 
 $ context_size: echo -e '131072'
-$ reasoning_budget_size: echo -e '8000'
+$ reasoning_budget_size: echo -e '2048'
 $ reasoning_budget_message: echo -e 'Time to stop thinking and give the answer now.'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
 $ classifier_model: ls $HOME/.config/ai/models/classifiers/*.gguf | sed "s|$HOME|~|g"
