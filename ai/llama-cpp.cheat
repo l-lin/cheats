@@ -59,7 +59,7 @@ llama-server -m <model> \
   --flash-attn on \
   -b 4096 \
   -ub 2048 \
-  --reasoning-budget 2048 \
+  --reasoning-budget <reasoning_budget_size> \
   --temperature 1 \
   --top-p 0.95 \
   --top-k 20 \
@@ -67,7 +67,7 @@ llama-server -m <model> \
   --presence-penalty 0.0 \
   --reasoning on \
   --chat-template-kwargs '{"preserve_thinking": true}' \
-  --reasoning-budget-message "reasoning budget consumed, time to answer now"
+  --reasoning-budget-message "<reasoning_budget_message>"
 
 # Start llama-cpp server.
 llama-server \
@@ -85,7 +85,7 @@ llama-server \
   --flash-attn on \
   -b 4096 \
   -ub 2048 \
-  --reasoning-budget 2048 \
+  --reasoning-budget <reasoning_budget_size> \
   --temperature 1 \
   --top-p 0.95 \
   --top-k 20 \
@@ -93,7 +93,7 @@ llama-server \
   --presence-penalty 0.0 \
   --reasoning on \
   --chat-template-kwargs '{"preserve_thinking": true}' \
-  --reasoning-budget-message "reasoning budget consumed, time to answer now"
+  --reasoning-budget-message "<reasoning_budget_message>"
 
 # Start llama-cpp server classifier decision server.
 ; Use POST http://127.0.0.1:11436/v1/systemone with state and questions.
@@ -122,6 +122,8 @@ llama-server -m <classifier_model> \
   -ub 512
 
 $ context_size: echo -e '131072'
+$ reasoning_budget_size: echo -e '8000'
+$ reasoning_budget_message: echo -e 'Time to stop thinking and give the answer now.'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
 $ classifier_model: ls $HOME/.config/ai/models/classifiers/*.gguf | sed "s|$HOME|~|g"
-$ model_name: echo "<model>" | sed 's|.*/||; s|\.gguf$||' | awk '{if ($0 ~ /^[Qq]wen3.6/) print "qwen3.6"; else if ($0 ~ /^[Qq]wen3.8/) print "qwen3.8"; else print $0}'
+$ model_name: echo "qwen4"
