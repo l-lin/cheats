@@ -1,10 +1,5 @@
 % ai, llama-cpp
-
-# Start llama-cpp server on specific model.
 ; Tuned for MoE models on a 48GB Apple Silicon Mac.
-; Ornith-1.0-35B: qwen35moe arch, also 3B active/token.
-;   Q6_K (~29 GB) is the sweet spot on 48GB: ~Q8 quality with room to spare; runs ctx_size=131072.
-;   Q8_0 (~37 GB) is tight (~11 GB for KV); Q5_K_M/Q4_K_M are smaller still. All ornith use 128K ctx.
 ;
 ; -m <model>                  model GGUF file to load
 ; --models-dir                discover local GGUF files
@@ -46,12 +41,19 @@
 ; -cram 16384                 raise prompt-cache budget (MiB, default 8192) for many long conversations
 ; --dry-multiplier 0.8        DRY sampling: smarter anti-repetition; use INSTEAD of presence-penalty if loops appear
 ; -md <draft.gguf>            speculative decoding with a tiny Qwen3-0.6B draft (advanced; costs memory)
+; --spec-type                 speculative decoding source: a cheap source proposes tokens, the main model verifies in one pass
+;                             values: none (off, default) | draft-simple | draft-eagle3 | draft-mtp (model's own MTP heads)
+;                             draft-dflash | draft-dspark | draft-dflash2 | draft-lilicorr (extra draft models, need -md)
+;                             ngram-simple | ngram-map-k | ngram-map-k4v | ngram-mod | ngram-cache (no draft model needed)
+; --spec-draft-n-max N        max draft tokens proposed per step (needs a draft-producing --spec-type); 1-4 typical
 ;
 ; Tip: give the GPU more headroom first -> sudo sysctl iogpu.wired_limit_mb=44000
-llama-server -m <model> \
+
+# Start llama-cpp server on Qwen4.
+llama-server -m ~/.config/ai/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf \
   --port 11435 \
-  -a <model_name> \
-  --lora-scaled <lora>:<lora_scale> \
+  -a qwen4 \
+  --lora <lora> \
   -ngl 99 \
   -c <context_size> \
   -np 1 \
@@ -71,7 +73,9 @@ llama-server -m <model> \
   --presence-penalty 0.0 \
   --reasoning on \
   --chat-template-kwargs '{"preserve_thinking": true}' \
-  --reasoning-budget-message "<reasoning_budget_message>"
+  --reasoning-budget-message "<reasoning_budget_message>" \
+  --spec-type draft-mtp \
+  --spec-draft-n-max 2 <multi_modal_support>
 
 # Start llama-cpp server.
 llama-server \
@@ -129,7 +133,7 @@ $ context_size: echo -e '262144'
 $ reasoning_budget_size: echo -e '2048'
 $ reasoning_budget_message: echo -e 'Time to stop thinking and give the answer now.'
 $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
-$ lora: ls $HOME/.config/ai/models/lora/*.gguf | sed "s|$HOME|~|g"
-$ lora_scale: echo -e '1.0\n0.5\n'
+$ lora: ls $HOME/.config/ai/models/lora/*.gguf | paste -sd, -
 $ classifier_model: ls $HOME/.config/ai/models/classifiers/*.gguf | sed "s|$HOME|~|g"
-$ model_name: echo "qwen4"
+$ multi_modal_support: echo -e "no\t\nyes\t--mmproj $(ls $HOME/.config/ai/models/mmproj/*.gguf | sed 's|$HOME|~|g')" --- --column 2 --delimiter '\t'
+$ mmproj: ls $HOME/.config/ai/models/mmproj/*.gguf | sed "s|$HOME|~|g"
