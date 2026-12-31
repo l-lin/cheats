@@ -75,7 +75,8 @@ llama-server -m ~/.config/ai/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
   --chat-template-kwargs '{"preserve_thinking": true}' \
   --reasoning-budget-message "<reasoning_budget_message>" \
   --spec-type draft-mtp \
-  --spec-draft-n-max 2 <multi_modal_support>
+  --spec-draft-n-max 2 \
+  <multi_modal_support>
 
 # Start llama-cpp server.
 llama-server \
@@ -136,4 +137,3 @@ $ model: ls $HOME/.config/ai/models/*.gguf | sed "s|$HOME|~|g"
 $ lora: ls $HOME/.config/ai/models/lora/*.gguf | paste -sd, -
 $ classifier_model: ls $HOME/.config/ai/models/classifiers/*.gguf | sed "s|$HOME|~|g"
 $ multi_modal_support: echo -e "no\t\nyes\t--mmproj $(ls $HOME/.config/ai/models/mmproj/*.gguf | sed 's|$HOME|~|g')" --- --column 2 --delimiter '\t'
-$ mmproj: ls $HOME/.config/ai/models/mmproj/*.gguf | sed "s|$HOME|~|g"
