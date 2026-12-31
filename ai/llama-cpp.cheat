@@ -17,13 +17,15 @@
 ; -ub 2048                    physical batch size: bigger = faster prompt processing on Apple GPU
 ; --reasoning on              enable Qwen3 thinking mode
 ; --reasoning-budget 2048     cap thinking at 2048 tokens before forcing an answer
+; --reasoning-preserve        preserve reasoning explicitly; behavior is unchanged
+;                             (preservation is already the default). --no-reasoning-preserve
+;                             silences the same warning and strips <think> blocks from output
 ; --temperature 0.6           Qwen4 official thinking-mode sampling preset
 ; --top-p 0.95                Qwen4 official thinking-mode sampling preset
 ; --top-k 20                  Qwen4 official thinking-mode sampling preset
 ; --min-p 0.0                 Qwen4 official thinking-mode sampling preset (disabled)
 ; --presence-penalty 0.0      Qwen4 default; raise toward 0.5-1.0 ONLY if you see repetition
 ;                             (high values cause language mixing / quality drop)
-; --chat-template-kwargs      keep <think> blocks in the output instead of stripping them
 ; --reasoning-budget-message  text injected at the cutoff when the thinking budget is exhausted
 ; --mlock                     pin model in RAM so macOS can't compress/swap it -> no latency spikes
 ;                             (may emit a warning on Q8_0/Q6_K where headroom is tight; harmless)
@@ -46,6 +48,7 @@
 ;                             draft-dflash | draft-dspark | draft-dflash2 | draft-lilicorr (extra draft models, need -md)
 ;                             ngram-simple | ngram-map-k | ngram-map-k4v | ngram-mod | ngram-cache (no draft model needed)
 ; --spec-draft-n-max N        max draft tokens proposed per step (needs a draft-producing --spec-type); 1-4 typical
+; --cors-origins ""           empty origin list: CLI clients on localhost are unaffected
 ;
 ; Tip: give the GPU more headroom first -> sudo sysctl iogpu.wired_limit_mb=44000
 
@@ -58,7 +61,6 @@ llama-server -m ~/.config/ai/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
   -c <context_size> \
   -np 1 \
   --load-mode mlock \
-  --cache-reuse 256 \
   --jinja \
   --cache-type-k q8_0 \
   --cache-type-v q8_0 \
@@ -72,8 +74,9 @@ llama-server -m ~/.config/ai/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
   --min-p 0.0 \
   --presence-penalty 0.0 \
   --reasoning on \
-  --chat-template-kwargs '{"preserve_thinking": true}' \
   --reasoning-budget-message "<reasoning_budget_message>" \
+  --reasoning-preserve \
+  --cors-origins "" \
   --spec-type draft-mtp \
   --spec-draft-n-max 2 \
   <multi_modal_support>
@@ -101,7 +104,7 @@ llama-server \
   --min-p 0.0 \
   --presence-penalty 0.0 \
   --reasoning on \
-  --chat-template-kwargs '{"preserve_thinking": true}' \
+  --reasoning-preserve \
   --reasoning-budget-message "<reasoning_budget_message>"
 
 # Start llama-cpp server classifier decision server.
