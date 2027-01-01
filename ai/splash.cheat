@@ -5,12 +5,15 @@
 ; --served-model-name qwen4   API model alias; clients see "qwen4" (llama-cpp: -a)
 ; --port 11435                HTTP port for the OpenAI-compatible server
 ; --max-context               context token limit (llama-cpp: -c)
-; --max-concurrent-requests 1 one request at a time (llama-cpp: -np 1); splash default is 4
-; --kv-format int8            KV cache storage; int8 is the default, nvfp4 keeps Qwen4's trained 4-bit KV
 ; --default-reasoning-effort  thinking level for requests that set none (llama-cpp: --reasoning on)
 ; --thinking-token-budget     cap thinking before the answer starts (llama-cpp: --reasoning-budget)
 ; --sampling-default          sampling for requests that set none; splash already applies Qwen4's
 ;                             preset (temperature 1, top-p 0.95, top-k 20, min-p 0.0, penalty 0.0)
+; --lora                      local PEFT LoRA adapter directory for a Hub or local model, applied
+;                             at runtime without changing its weights
+;
+; LoRA adapter for Qwen4-35B-A3B made to work behind pi. To install:
+;   git clone https://huggingface.co/harness-hub/Qwen4-35B-A3B-pi-adapted $HOME/.config/ai/models/lora/
 
 # Start splash server for Qwen4.
 splash serve \
