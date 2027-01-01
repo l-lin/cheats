@@ -1,0 +1,32 @@
+% ai, splash
+; Same options as the Qwen4 entry in ai/llama-cpp.cheat, with the splash flag that does the job.
+;
+; --model                     model to load; splash takes OWNER/REPO[:VARIANT], not a GGUF path
+; --served-model-name qwen4   API model alias; clients see "qwen4" (llama-cpp: -a)
+; --port 11435                HTTP port for the OpenAI-compatible server
+; --max-context               context token limit (llama-cpp: -c)
+; --max-concurrent-requests 1 one request at a time (llama-cpp: -np 1); splash default is 4
+; --kv-format int8            KV cache storage; int8 is the default, nvfp4 keeps Qwen4's trained 4-bit KV
+; --default-reasoning-effort  thinking level for requests that set none (llama-cpp: --reasoning on)
+; --thinking-token-budget     cap thinking before the answer starts (llama-cpp: --reasoning-budget)
+; --sampling-default          sampling for requests that set none; splash already applies Qwen4's
+;                             preset (temperature 1, top-p 0.95, top-k 20, min-p 0.0, penalty 0.0)
+
+# Start splash server for Qwen4.
+splash serve \
+  --model <model> \
+  --served-model-name <model_id> \
+  --port <port> \
+  --max-context <context_size> \
+  --thinking-token-budget <reasoning_budget_size> \
+  --lora <lora>
+
+# Delete a huggingface model.
+splash remove <model>
+
+$ model: echo -e 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'
+$ model_id: echo -e 'qwen4'
+$ port: echo -e '11435'
+$ lora: echo -e '$HOME/.config/ai/models/lora/Qwen4-35B-A3B-pi-adapted/'
+$ context_size: echo -e '262144'
+$ reasoning_budget_size: echo -e '2048'
