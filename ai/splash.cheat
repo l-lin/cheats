@@ -17,18 +17,26 @@
 
 # Start splash server for Qwen4.
 splash serve \
-  --model <model> \
-  --served-model-name <model_id> \
+  --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
+  --served-model-name qwen4 \
   --port <port> \
   --max-context <context_size> \
+  --thinking-token-budget <reasoning_budget_size> \
+  --lora <lora>
+
+# Start splash server for Swift-Qwen4.
+splash serve \
+  --model ukisai/Swift-Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
+  --served-model-name qwen4 \
+  --port <port> \
+  --max-context <context_size> \
+  --reasoning-effort xhigh \
   --thinking-token-budget <reasoning_budget_size> \
   --lora <lora>
 
 # Delete a huggingface model.
 splash remove <model>
 
-$ model: echo -e 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'
-$ model_id: echo -e 'qwen4'
 $ port: echo -e '11435'
 $ lora: echo -e '$HOME/.config/ai/models/lora/Qwen4-35B-A3B-pi-adapted/'
 $ context_size: echo -e '262144'
