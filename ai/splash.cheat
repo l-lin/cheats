@@ -17,7 +17,7 @@
 
 # Start splash server for Qwen4.
 splash serve \
-  --model mlx-community/Qwen4-35B-A3B-oQ4e-mtp \
+  --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
   --served-model-name qwen4 \
   --port <port> \
   --max-context <context_size> \
